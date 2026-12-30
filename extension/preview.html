@@ -1,58 +1,68 @@
-<!DOCTYPE html>
-<html lang="vi">
+<!DOCTYPE html>  <!-- Khai báo đây là tài liệu HTML5 -->
+<html lang="vi">  <!-- Trang HTML, ngôn ngữ tiếng Việt -->
 
-<head>
-  <meta charset="UTF-8" />
-  <title>TrustLens AI — Preview</title>
-  <style>
-    body {
-      background: #f4f7f6;
-      margin: 0;
-      display: flex;
-      justify-content: center;
-      align-items: center;
-      min-height: 100vh;
-      font-family: Inter, "Segoe UI", sans-serif;
-      flex-direction: column;
-      gap: 16px;
-      color: #17332f;
+<head>  <!-- Phần khai báo, không hiện ra màn hình -->
+  <meta charset="UTF-8" />  <!-- Bảng mã UTF-8 để hiện đúng tiếng Việt -->
+  <title>TrustLens AI — Preview</title>  <!-- Tên hiện trên tab -->
+  <style>  /* Phần CSS viết thẳng trong trang */
+    body {  /* Định dạng toàn bộ thân trang */
+      background: #f4f7f6;          /* background: màu nền (xanh xám nhạt) */
+      margin: 0;                    /* margin: lề ngoài (0 = bỏ lề mặc định của trình duyệt) */
+      display: flex;                /* display: chế độ hiển thị (flex = bố cục Flexbox, dễ căn chỉnh các phần tử con) */
+      justify-content: center;      /* justify-content: căn các phần tử con theo trục chính (center = căn giữa) */
+      align-items: center;          /* align-items: căn các phần tử con theo trục phụ (center = căn giữa) */
+      min-height: 100vh;            /* min-height: chiều cao tối thiểu (100vh = 100% chiều cao màn hình) */
+      font-family: Inter, "Segoe UI", sans-serif; /* font-family: phông chữ (dùng Inter, không có thì Segoe UI, cuối cùng là sans-serif) */
+      flex-direction: column;       /* flex-direction: hướng xếp phần tử con (column = xếp dọc từ trên xuống) */
+      gap: 16px;                    /* gap: khoảng cách giữa các phần tử con */
+      color: #17332f;               /* color: màu chữ (xanh đậm) */
     }
 
-    h1 {
-      color: #167d70;
-      font-size: 18px;
-      margin: 0;
+    /* h1: tiêu đề lớn của trang */
+    h1 {  /* Tiêu đề lớn */
+      color: #167d70;               /* color: màu chữ (xanh ngọc) */
+      font-size: 18px;              /* font-size: cỡ chữ */
+      margin: 0;                    /* margin: lề ngoài (0 = bỏ lề mặc định của h1) */
     }
 
-    .frame-wrapper {
-      border: 1px solid #cce2d8;
-      border-radius: 18px;
-      overflow: hidden;
-      box-shadow: 0 16px 40px rgba(23, 51, 47, 0.14);
-      background: #ffffff;
+    /* .frame-wrapper: khung bao quanh iframe */
+    .frame-wrapper {  /* Khung bao quanh iframe */
+      border: 1px solid #cce2d8;    /* border: đường viền (dày 1px, nét liền, màu xanh nhạt) */
+      border-radius: 18px;          /* border-radius: độ bo tròn góc */
+      overflow: hidden;             /* overflow: xử lý nội dung tràn ra ngoài khung (hidden = ẩn phần tràn, giữ góc bo) */
+      box-shadow: 0 16px 40px rgba(23, 51, 47, 0.14); /* box-shadow: đổ bóng (lệch ngang 0, lệch dọc 16px, độ mờ 40px, màu có độ trong suốt 14%) */
+      background: #ffffff;          /* background: màu nền (trắng) */
     }
 
-    iframe {
-      display: block;
-      border: none;
-      width: 400px;
-      height: 600px;
+    /* iframe: khung nhúng một trang HTML khác vào trang này */
+    iframe {  /* Khung nhúng trang popup */
+      display: block;               /* display: chế độ hiển thị (block = khối, chiếm trọn một dòng, không bị khoảng trắng thừa bên dưới) */
+      border: none;                 /* border: đường viền (none = không có viền) */
+      width: 400px;                 /* width: chiều rộng */
+      height: 600px;                /* height: chiều cao */
     }
 
-    p {
-      color: #526964;
-      font-size: 12px;
-      margin: 0;
+    /* p: đoạn văn bản */
+    p {  /* Đoạn chữ lưu ý */
+      color: #526964;               /* color: màu chữ (xám xanh) */
+      font-size: 12px;              /* font-size: cỡ chữ */
+      margin: 0;                    /* margin: lề ngoài (0 = bỏ lề mặc định của đoạn văn) */
     }
-  </style>
-</head>
+  </style>  <!-- Hết phần CSS -->
+</head>  <!-- Hết phần khai báo, không hiện ra màn hình -->
 
-<body>
-  <h1>TrustLens AI — Preview tiện ích</h1>
-  <div class="frame-wrapper">
-    <iframe src="popup/popup.html"></iframe>
-  </div>
-  <p>Mở trực tiếp file này trong Chrome để xem preview. Không dùng file:// protocol cho Extension thật.</p>
-</body>
+<body>  <!-- Phần hiện ra màn hình -->
+  <!-- Tiêu đề trang preview -->
+  <h1>TrustLens AI — Preview tiện ích</h1>  <!-- Tiêu đề lớn -->
 
-</html>
+  <!-- class: tên lớp, dùng để áp dụng CSS .frame-wrapper ở trên -->
+  <div class="frame-wrapper">  <!-- Khối bọc nội dung -->
+    <!-- src: đường dẫn trang được nhúng vào iframe (giao diện popup của extension) -->
+    <iframe src="popup/popup.html"></iframe>  <!-- Khung nhúng trang popup -->
+  </div>  <!-- Hết khối bọc nội dung -->
+
+  <!-- Lưu ý cho người dùng: đây chỉ là bản xem trước, không phải extension thật -->
+  <p>Mở trực tiếp file này trong Chrome để xem preview. Không dùng file:// protocol cho Extension thật.</p>  <!-- Đoạn chữ -->
+</body>  <!-- Hết phần hiện ra màn hình -->
+
+</html>  <!-- Hết trang HTML, ngôn ngữ tiếng Việt -->

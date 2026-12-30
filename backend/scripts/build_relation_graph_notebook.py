@@ -1,18 +1,18 @@
-"""Build the paired DOM relation graph evaluation notebook."""
-from __future__ import annotations
-import json
-from pathlib import Path
+"""Build the paired DOM relation graph evaluation notebook."""  # Mô tả file: sinh ra notebook đánh giá việc kết hợp deepfake và phishing
+from __future__ import annotations  # Cho phép viết gợi ý kiểu dữ liệu theo cú pháp mới
+import json  # json: đọc/ghi dữ liệu JSON
+from pathlib import Path  # Path: xử lý đường dẫn file/thư mục
 
-BACKEND = Path(__file__).resolve().parents[1]
-TARGETS = [BACKEND / "notebooks/paired_deepfake_phishing_fusion_evaluation.ipynb",
-           BACKEND / "reports/paired_deepfake_phishing_fusion_v1/paired_deepfake_phishing_fusion_evaluation.ipynb"]
+BACKEND = Path(__file__).resolve().parents[1]  # Thư mục backend
+TARGETS = [BACKEND / "notebooks/paired_deepfake_phishing_fusion_evaluation.ipynb",  # Hai nơi lưu notebook được sinh ra
+           BACKEND / "reports/paired_deepfake_phishing_fusion_v1/paired_deepfake_phishing_fusion_evaluation.ipynb"]  # nơi thứ hai: thư mục báo cáo
 
-def cell(kind, text):
-    item = {"cell_type": kind, "metadata": {}, "source": text.strip("\n").splitlines(keepends=True)}
-    if kind == "code": item.update({"execution_count": None, "outputs": []})
-    return item
+def cell(kind, text):  # Tạo một ô (cell) của notebook
+    item = {"cell_type": kind, "metadata": {}, "source": text.strip("\n").splitlines(keepends=True)}  # Loại ô, thông tin và nội dung tách theo dòng
+    if kind == "code": item.update({"execution_count": None, "outputs": []})  # Ô code cần thêm số lần chạy và kết quả rỗng
+    return item  # Trả về ô
 
-cells = [
+cells = [  # cells: các ô của notebook; code nằm trong chuỗi ''' nên không ghi chú từng dòng được
 cell("markdown", r'''# Đánh giá hợp nhất đồ thị bằng chứng DOM Deepfake–Phishing
 
 Notebook đánh giá phương pháp runtime: kết hợp cờ DINOv2 và Phishing bằng các cạnh DOM nối ảnh, ngữ cảnh gắn ảnh và CTA.
@@ -25,13 +25,13 @@ Notebook đánh giá phương pháp runtime: kết hợp cờ DINOv2 và Phishin
 5. Chấm test theo đúng ngưỡng runtime; không huấn luyện fusion.
 6. In metric, CI theo group, so sánh paired, phân tích lỗi và lưu artifact.
 
-Không cần SigLIP2. Không gộp điểm detector khác loại thành xác suất.'''),
+Không cần SigLIP2. Không gộp điểm detector khác loại thành xác suất.'''),  # Hết ô giới thiệu: mục tiêu và các bước đánh giá
 cell("markdown", r'''## Phương pháp
 
 Đồ thị cục bộ gồm page, image, context (FIGCAPTION/ALT/NEARBY_TEXT), CTA và cờ hai detector. Mức quan hệ: STRONG khi ảnh nằm trong anchor/button trực tiếp hoặc cùng semantic container với CTA và có FIGCAPTION/ALT; MODERATE khi cùng semantic container nhưng thiếu FIGCAPTION/ALT; WEAK khi chỉ cùng parent; NONE khi không có cạnh.
 
-Deepfake + Phishing + CTA nhạy cảm + STRONG tạo STRUCTURAL_CONVERGENCE. Cùng tín hiệu nhưng MODERATE/WEAK tạo REVIEW_RELATIONAL_SUPPORT. Đây là mức bằng chứng cấu trúc, không phải xác suất hay kết luận ngữ nghĩa. Nghiên cứu Phishing trước đây đã kết hợp URL, DOM graph, ảnh và văn bản; phần cần kiểm định của đồ án là đường liên hệ từ kết quả Deepfake cấp ảnh tới CTA trên trang. [DOM–URL graph (2024)](https://www.mdpi.com/2079-9292/13/16/3344), [KnowPhish (USENIX 2024)](https://arxiv.org/abs/2403.02253), [DOM/URL autoencoder ensemble (2025)](https://jok.kiise.or.kr/pub-reader/1862).'''),
-cell("markdown", "## 0. Cấu hình và preflight"),
+Deepfake + Phishing + CTA nhạy cảm + STRONG tạo STRUCTURAL_CONVERGENCE. Cùng tín hiệu nhưng MODERATE/WEAK tạo REVIEW_RELATIONAL_SUPPORT. Đây là mức bằng chứng cấu trúc, không phải xác suất hay kết luận ngữ nghĩa. Nghiên cứu Phishing trước đây đã kết hợp URL, DOM graph, ảnh và văn bản; phần cần kiểm định của đồ án là đường liên hệ từ kết quả Deepfake cấp ảnh tới CTA trên trang. [DOM–URL graph (2024)](https://www.mdpi.com/2079-9292/13/16/3344), [KnowPhish (USENIX 2024)](https://arxiv.org/abs/2403.02253), [DOM/URL autoencoder ensemble (2025)](https://jok.kiise.or.kr/pub-reader/1862).'''),  # Hết ô mô tả phương pháp: các mức quan hệ mạnh/vừa/yếu
+cell("markdown", "## 0. Cấu hình và preflight"),  # Ô tiêu đề phần cấu hình
 cell("code", r'''import hashlib, json, os
 from pathlib import Path
 import numpy as np, pandas as pd
@@ -119,8 +119,8 @@ if LABELS.is_file():
     if not ready: status="NOT_RUN_INSUFFICIENT_SELECTION_OR_TEST_CLASSES"
     else: status="READY_TO_EVALUATE"
 else:
-    print("Chưa có manifest paired; notebook không tạo metric giả.")'''),
-cell("markdown", "## 1. So sánh phương pháp và phân tích lỗi"),
+    print("Chưa có manifest paired; notebook không tạo metric giả.")'''),  # Hết ô code 1: đọc nhãn, kiểm tra mã băm, kiểm tra rò rỉ dữ liệu, thống kê
+cell("markdown", "## 1. So sánh phương pháp và phân tích lỗi"),  # Ô tiêu đề phần so sánh
 cell("code", r'''if not ready:
     print("Chưa chạy test:",status,". Cần cả hai lớp trong selection và test.")
 else:
@@ -164,10 +164,10 @@ else:
     print({"alerts_removed":int(removed.sum()),"false_alerts_removed":int((removed&(y==0)).sum()),"true_alerts_missed":int((removed&(y==1)).sum())})
     preds["prediction"]=test.graph_strong.to_numpy(int); preds["error_type"]=np.where((y==0)&(preds.prediction==1),"false_positive",np.where((y==1)&(preds.prediction==0),"false_negative","correct"))
     errors=preds[preds.error_type!="correct"].copy(); print("Trang bị lỗi:"); display(errors.head(50))
-    status="PAIRED_RELATION_EVALUATED"'''),
+    status="PAIRED_RELATION_EVALUATED"'''),  # Hết ô code 2: so sánh các phương pháp, khoảng tin cậy bootstrap, phân tích lỗi
 cell("markdown", r'''## 2. Kết quả và giới hạn
 
-Fusion là nhãn rời rạc nên không tính AUC/AP cho fusion; AUC/AP của từng detector được báo riêng theo nhãn nhánh. Kết luận phải xem đồng thời FPR, recall và CI paired. Nếu manifest chưa có, notebook lưu trạng thái chưa đánh giá.'''),
+Fusion là nhãn rời rạc nên không tính AUC/AP cho fusion; AUC/AP của từng detector được báo riêng theo nhãn nhánh. Kết luận phải xem đồng thời FPR, recall và CI paired. Nếu manifest chưa có, notebook lưu trạng thái chưa đánh giá.'''),  # Hết ô ghi kết quả và giới hạn
 cell("code", r'''report={"evaluation_status":status}
 if status=="PAIRED_RELATION_EVALUATED":
     result.to_csv(OUT/"relation_graph_method_comparison_test.csv",index=False,encoding="utf-8-sig")
@@ -181,14 +181,14 @@ elif LABELS.is_file():
 else:
     report["note"]="Paired annotations are absent; no joint metrics were generated."
 (OUT/"relation_graph_test_report.json").write_text(json.dumps(report,ensure_ascii=False,indent=2,default=float),encoding="utf-8")
-print("Trạng thái:",status,"| output:",OUT)'''),
+print("Trạng thái:",status,"| output:",OUT)'''),  # Hết ô code 3: lưu bảng kết quả và báo cáo
 ]
 
-nb={"cells":cells,"metadata":{"kernelspec":{"display_name":"Python 3","language":"python","name":"python3"},"language_info":{"name":"python","version":"3.11.0"}},"nbformat":4,"nbformat_minor":5}
-for target in TARGETS:
-    target.parent.mkdir(parents=True,exist_ok=True)
-    target.write_text(json.dumps(nb,ensure_ascii=False,indent=1)+"\n",encoding="utf-8")
-    print("Built",target)
+nb={"cells":cells,"metadata":{"kernelspec":{"display_name":"Python 3","language":"python","name":"python3"},"language_info":{"name":"python","version":"3.11.0"}},"nbformat":4,"nbformat_minor":5}  # Ghép các ô thành notebook hoàn chỉnh theo định dạng Jupyter
+for target in TARGETS:  # Lần lượt ghi ra hai nơi
+    target.parent.mkdir(parents=True,exist_ok=True)  # Tạo thư mục nếu chưa có
+    target.write_text(json.dumps(nb,ensure_ascii=False,indent=1)+"\n",encoding="utf-8")  # Ghi notebook dạng JSON
+    print("Built",target)  # Báo đã tạo xong
 
-if __name__ == "__main__":
-    pass
+if __name__ == "__main__":  # Chỉ chạy khi file được gọi trực tiếp
+    pass  # Không làm gì thêm vì code phía trên đã chạy
